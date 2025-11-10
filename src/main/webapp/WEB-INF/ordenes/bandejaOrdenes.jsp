@@ -75,7 +75,7 @@
                 <h2 class="page-title"><i class="fas fa-clipboard-list"></i> Gestión de Órdenes</h2>
             </div>
             <div class="col-md-6 text-right">
-                <a href="<%=request.getContextPath()%>/registrarOrden.jsp" class="btn btn-success">
+                <a href="<%=request.getContextPath()%>/agregarOrden" class="btn btn-success">
                     <i class="fas fa-plus"></i> Nueva Orden
                 </a>
             </div>
@@ -122,10 +122,10 @@
                         <label for="estadoBuscar">Filtrar por Estado:</label>
                         <select class="form-control" id="estadoBuscar">
                             <option value="">Todos los estados</option>
-                            <option value="PENDIENTE">Pendiente</option>
-                            <option value="EN_PROCESO">En Proceso</option>
-                            <option value="COMPLETADA">Completada</option>
-                            <option value="CANCELADA">Cancelada</option>
+                            <option value="Pendiente">Pendiente</option>
+                            <option value="En Proceso">En Proceso</option>
+                            <option value="Completado">Completado</option>
+                            <option value="Cancelado">Cancelado</option>
                         </select>
                     </div>
                     <div class="col-md-4 d-flex align-items-end">
@@ -168,16 +168,24 @@
                             <tbody>
                                 <%
                                     for (BeanOrden orden : listaOrdenes) {
+                                        // Normalizar estado para comparación
+                                        String estado = orden.getEstado();
+                                        String estadoNorm = estado != null ? estado.toUpperCase().replace(" ", "_") : "";
+                                        
                                         String badgeEstado = "secondary";
-                                        if ("PENDIENTE".equals(orden.getEstado())) badgeEstado = "warning";
-                                        else if ("EN_PROCESO".equals(orden.getEstado())) badgeEstado = "info";
-                                        else if ("COMPLETADA".equals(orden.getEstado())) badgeEstado = "success";
-                                        else if ("CANCELADA".equals(orden.getEstado())) badgeEstado = "danger";
+                                        if ("PENDIENTE".equals(estadoNorm)) badgeEstado = "warning";
+                                        else if ("EN_PROCESO".equals(estadoNorm)) badgeEstado = "info";
+                                        else if ("COMPLETADO".equals(estadoNorm) || "COMPLETADA".equals(estadoNorm)) badgeEstado = "success";
+                                        else if ("CANCELADO".equals(estadoNorm) || "CANCELADA".equals(estadoNorm)) badgeEstado = "danger";
+                                        
+                                        // Normalizar prioridad para comparación
+                                        String prioridad = orden.getPrioridad();
+                                        String prioridadNorm = prioridad != null ? prioridad.toUpperCase() : "";
                                         
                                         String badgePrioridad = "secondary";
-                                        if ("ALTA".equals(orden.getPrioridad())) badgePrioridad = "danger";
-                                        else if ("MEDIA".equals(orden.getPrioridad())) badgePrioridad = "warning";
-                                        else if ("BAJA".equals(orden.getPrioridad())) badgePrioridad = "info";
+                                        if ("ALTA".equals(prioridadNorm) || "URGENTE".equals(prioridadNorm)) badgePrioridad = "danger";
+                                        else if ("MEDIA".equals(prioridadNorm) || "NORMAL".equals(prioridadNorm)) badgePrioridad = "warning";
+                                        else if ("BAJA".equals(prioridadNorm)) badgePrioridad = "info";
                                 %>
                                     <tr>
                                         <td><strong>#<%= orden.getIdOrden() %></strong></td>

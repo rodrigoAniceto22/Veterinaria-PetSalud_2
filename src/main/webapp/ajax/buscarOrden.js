@@ -5,42 +5,53 @@
 
 // Función para buscar órdenes por estado
 function buscarOrdenPorEstado(estado) {
+    console.log(' Iniciando búsqueda de órdenes por estado:', estado);
+    
     // Validar estado
     if (!estado || estado.trim() === '') {
+        console.warn(' Estado vacío');
         mostrarMensaje('Por favor seleccione un estado', 'warning');
         return;
     }
     
+    console.log(' Estado válido, mostrando loading...');
     // Mostrar loading
     mostrarLoading('resultadoBusquedaOrden');
     
+    const url = 'buscarOrdenPorEstado?estado=' + encodeURIComponent(estado);
+    console.log(' URL de petición:', url);
+    
     // Realizar petición AJAX
-    fetch('buscarOrdenPorEstado?estado=' + encodeURIComponent(estado), {
+    fetch(url, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json'
         }
     })
     .then(response => {
+        console.log(' Respuesta recibida, status:', response.status);
         if (!response.ok) {
-            throw new Error('Error en la búsqueda');
+            throw new Error('Error en la búsqueda - Status: ' + response.status);
         }
         return response.json();
     })
     .then(data => {
+        console.log(' Datos JSON recibidos:', data);
         ocultarLoading('resultadoBusquedaOrden');
         
-        if (data.success && data.ordenes && data.ordenes.length > 0) {
-            mostrarResultadosOrdenes(data.ordenes, estado);
+        if (data.success && data.datos && data.datos.length > 0) {
+            console.log(' Órdenes encontradas:', data.datos.length);
+            mostrarResultadosOrdenes(data.datos, estado);
         } else {
+            console.warn(' No se encontraron órdenes o error:', data.message);
             mostrarMensaje(data.message || 'No se encontraron órdenes', 'info');
             limpiarResultadoOrden();
         }
     })
     .catch(error => {
+        console.error(' Error en la petición:', error);
         ocultarLoading('resultadoBusquedaOrden');
         mostrarMensaje('Error al buscar órdenes: ' + error.message, 'danger');
-        console.error('Error:', error);
     });
 }
 
@@ -53,12 +64,15 @@ function mostrarResultadosOrdenes(ordenes, estado) {
         return;
     }
     
+    // Normalizar estado para comparación
+    const estadoNorm = estado ? estado.toUpperCase().replace(/ /g, '_') : '';
+    
     // Determinar color según estado
     let colorEstado = 'secondary';
-    if (estado === 'PENDIENTE') colorEstado = 'warning';
-    else if (estado === 'EN_PROCESO') colorEstado = 'info';
-    else if (estado === 'COMPLETADA') colorEstado = 'success';
-    else if (estado === 'CANCELADA') colorEstado = 'danger';
+    if (estadoNorm === 'PENDIENTE') colorEstado = 'warning';
+    else if (estadoNorm === 'EN_PROCESO') colorEstado = 'info';
+    else if (estadoNorm === 'COMPLETADO' || estadoNorm === 'COMPLETADA') colorEstado = 'success';
+    else if (estadoNorm === 'CANCELADO' || estadoNorm === 'CANCELADA') colorEstado = 'danger';
     
     let html = `
         <div class="card">
@@ -83,11 +97,14 @@ function mostrarResultadosOrdenes(ordenes, estado) {
     `;
     
     ordenes.forEach(orden => {
+        // Normalizar prioridad para comparación
+        const prioridadNorm = orden.prioridad ? orden.prioridad.toUpperCase() : '';
+        
         // Color de prioridad
         let badgePrioridad = 'secondary';
-        if (orden.prioridad === 'ALTA') badgePrioridad = 'danger';
-        else if (orden.prioridad === 'MEDIA') badgePrioridad = 'warning';
-        else if (orden.prioridad === 'BAJA') badgePrioridad = 'info';
+        if (prioridadNorm === 'ALTA' || prioridadNorm === 'URGENTE') badgePrioridad = 'danger';
+        else if (prioridadNorm === 'MEDIA' || prioridadNorm === 'NORMAL') badgePrioridad = 'warning';
+        else if (prioridadNorm === 'BAJA') badgePrioridad = 'info';
         
         html += `
             <tr>
@@ -159,20 +176,29 @@ function seleccionarOrden(idOrden, tipoExamen) {
 
 // Event listener para búsqueda
 function configurarBusquedaOrden() {
+    console.log(' Configurando búsqueda de órdenes...');
     const selectEstado = document.getElementById('estadoBuscar');
     const btnBuscar = document.getElementById('btnBuscarOrden');
+    
+    console.log('Select encontrado:', selectEstado ? 'SÍ' : 'NO');
+    console.log('Botón encontrado:', btnBuscar ? 'SÍ' : 'NO');
     
     if (btnBuscar) {
         btnBuscar.addEventListener('click', function() {
             const estado = selectEstado ? selectEstado.value : '';
+            console.log(' Click en buscar, estado seleccionado:', estado);
             buscarOrdenPorEstado(estado);
         });
+        console.log(' Event listener agregado al botón');
+    } else {
+        console.error(' Botón btnBuscarOrden no encontrado');
     }
     
     // Buscar automáticamente al cambiar el select
     if (selectEstado) {
         selectEstado.addEventListener('change', function() {
             if (this.value) {
+                console.log(' Cambio en select, estado seleccionado:', this.value);
                 buscarOrdenPorEstado(this.value);
             } else {
                 limpiarResultadoOrden();

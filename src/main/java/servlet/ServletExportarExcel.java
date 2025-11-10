@@ -50,60 +50,56 @@ public class ServletExportarExcel extends HttpServlet {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Parámetro 'tipo' no proporcionado");
             return;
         }
-        
         try {
-            ByteArrayOutputStream baos = null;
-            String nombreArchivo = null;
+    String csvContent = null;
+    String nombreArchivo = null;
+    
+    switch (tipo.toLowerCase()) {
+        case "duenos":
+            List<BeanDueno> listaDuenos = sqlDueno.listarTodos();
+            csvContent = ExportExcel.exportarDuenos(listaDuenos);
+            nombreArchivo = "Duenos_" + System.currentTimeMillis() + ".csv";
+            System.out.println("✅ Exportando " + listaDuenos.size() + " dueños a CSV");
+            break;
             
-            switch (tipo.toLowerCase()) {
-                case "duenos":
-                    List<BeanDueno> listaDuenos = sqlDueno.listarTodos();
-                    baos = ExportExcel.exportarDuenos(listaDuenos);
-                    nombreArchivo = "Duenos_" + System.currentTimeMillis() + ".xlsx";
-                    System.out.println("✅ Exportando " + listaDuenos.size() + " dueños a Excel");
-                    break;
-                    
-                case "mascotas":
-                    List<BeanMascota> listaMascotas = sqlMascota.listarTodas();
-                    baos = ExportExcel.exportarMascotas(listaMascotas);
-                    nombreArchivo = "Mascotas_" + System.currentTimeMillis() + ".xlsx";
-                    System.out.println("✅ Exportando " + listaMascotas.size() + " mascotas a Excel");
-                    break;
-                    
-                case "ordenes":
-                    String estadoFiltro = request.getParameter("estado");
-                    List<BeanOrden> listaOrdenes;
-                    
-                    if (estadoFiltro != null && !estadoFiltro.isEmpty() && !estadoFiltro.equals("TODOS")) {
-                        listaOrdenes = sqlOrden.buscarPorEstado(estadoFiltro);
-                        nombreArchivo = "Ordenes_" + estadoFiltro + "_" + System.currentTimeMillis() + ".xlsx";
-                    } else {
-                        listaOrdenes = sqlOrden.listarTodas();
-                        nombreArchivo = "Ordenes_" + System.currentTimeMillis() + ".xlsx";
-                    }
-                    
-                    baos = ExportExcel.exportarOrdenes(listaOrdenes);
-                    System.out.println("✅ Exportando " + listaOrdenes.size() + " órdenes a Excel");
-                    break;
-                    
-                default:
-                    response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Tipo de exportación no válido: " + tipo);
-                    return;
+        case "mascotas":
+            List<BeanMascota> listaMascotas = sqlMascota.listarTodas();
+            csvContent = ExportExcel.exportarMascotas(listaMascotas);
+            nombreArchivo = "Mascotas_" + System.currentTimeMillis() + ".csv";
+            System.out.println("✅ Exportando " + listaMascotas.size() + " mascotas a CSV");
+            break;
+            
+        case "ordenes":
+            String estadoFiltro = request.getParameter("estado");
+            List<BeanOrden> listaOrdenes;
+            
+            if (estadoFiltro != null && !estadoFiltro.isEmpty() && !estadoFiltro.equals("TODOS")) {
+                listaOrdenes = sqlOrden.buscarPorEstado(estadoFiltro);
+                nombreArchivo = "Ordenes_" + estadoFiltro + "_" + System.currentTimeMillis() + ".csv";
+            } else {
+                listaOrdenes = sqlOrden.listarTodas();
+                nombreArchivo = "Ordenes_" + System.currentTimeMillis() + ".csv";
             }
             
-            // Configurar respuesta para descarga del Excel
-            response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
-            response.setHeader("Content-Disposition", "attachment; filename=\"" + nombreArchivo + "\"");
-            response.setContentLength(baos.size());
+            csvContent = ExportExcel.exportarOrdenes(listaOrdenes);
+            System.out.println("✅ Exportando " + listaOrdenes.size() + " órdenes a CSV");
+            break;
             
-            // Escribir el Excel en la respuesta
-            OutputStream out = response.getOutputStream();
-            baos.writeTo(out);
-            out.flush();
-            out.close();
-            
-            System.out.println("✅ Excel generado exitosamente: " + nombreArchivo);
-            
+        default:
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Tipo de exportación no válido: " + tipo);
+            return;
+    }
+    
+    // Configurar respuesta para CSV
+    response.setContentType("text/csv;charset=UTF-8");
+    response.setCharacterEncoding("UTF-8");
+    response.setHeader("Content-Disposition", "attachment; filename=\"" + nombreArchivo + "\"");
+    
+    // Escribir el CSV en la respuesta
+    response.getWriter().write(csvContent);
+    response.getWriter().flush();
+    
+    System.out.println("✅ CSV generado exitosamente: " + nombreArchivo);
         } catch (Exception e) {
             System.err.println("❌ Error al exportar Excel");
             e.printStackTrace();

@@ -36,9 +36,9 @@ public class ServletListarOrdenes extends HttpServlet {
             List<BeanOrden> listaOrdenes = sqlOrden.listarTodas();
             
             // Calcular estadísticas
-            long pendientes = listaOrdenes.stream().filter(o -> "PENDIENTE".equals(o.getEstado())).count();
-            long enProceso = listaOrdenes.stream().filter(o -> "EN_PROCESO".equals(o.getEstado())).count();
-            long completadas = listaOrdenes.stream().filter(o -> "COMPLETADA".equals(o.getEstado())).count();
+            long pendientes = listaOrdenes.stream().filter(o -> "Pendiente".equals(o.getEstado())).count();
+            long enProceso = listaOrdenes.stream().filter(o -> "En Proceso".equals(o.getEstado())).count();
+            long completadas = listaOrdenes.stream().filter(o -> "Completado".equals(o.getEstado())).count();
             
             // Pasar datos a la vista JSP
             request.setAttribute("listaOrdenes", listaOrdenes);

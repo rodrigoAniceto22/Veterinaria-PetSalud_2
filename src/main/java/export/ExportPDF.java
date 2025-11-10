@@ -1,230 +1,165 @@
 package export;
 
-import java.io.ByteArrayOutputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
-
-import com.itextpdf.text.*;
-import com.itextpdf.text.pdf.*;
 
 import bean.BeanDueno;
 import bean.BeanMascota;
 import bean.BeanOrden;
 
 /**
- * Exportación a PDF usando iText
- * Veterinaria PetSalud
+ * Exportación a HTML (para imprimir como PDF desde el navegador)
+ * Veterinaria PetSalud - Sin librerías externas
  */
 public class ExportPDF {
     
-    private static final Font FONT_TITLE = new Font(Font.FontFamily.HELVETICA, 18, Font.BOLD, BaseColor.BLUE);
-    private static final Font FONT_SUBTITLE = new Font(Font.FontFamily.HELVETICA, 12, Font.BOLD);
-    private static final Font FONT_NORMAL = new Font(Font.FontFamily.HELVETICA, 10);
-    private static final Font FONT_HEADER = new Font(Font.FontFamily.HELVETICA, 10, Font.BOLD, BaseColor.WHITE);
+    private static final SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
+    private static final SimpleDateFormat dateFormatSimple = new SimpleDateFormat("dd/MM/yyyy");
     
     /**
-     * Exportar listado de dueños a PDF
+     * Exportar listado de dueños a HTML
      */
-    public static ByteArrayOutputStream exportarDuenos(List<BeanDueno> lista) throws Exception {
-        Document document = new Document(PageSize.A4);
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        PdfWriter.getInstance(document, baos);
+    public static String exportarDuenos(List<BeanDueno> lista) {
+        StringBuilder html = new StringBuilder();
         
-        document.open();
+        html.append(crearEncabezadoHTML("LISTADO DE DUEÑOS"));
+        html.append("<table>\n");
+        html.append("<thead>\n<tr>\n");
+        html.append("<th>DNI</th>\n<th>Nombres</th>\n<th>Apellidos</th>\n");
+        html.append("<th>Teléfono</th>\n<th>Email</th>\n<th>Dirección</th>\n");
+        html.append("</tr>\n</thead>\n<tbody>\n");
         
-        // Encabezado
-        agregarEncabezado(document, "LISTADO DE DUEÑOS");
-        document.add(new Paragraph("\n"));
-        
-        // Tabla
-        PdfPTable table = new PdfPTable(6);
-        table.setWidthPercentage(100);
-        table.setWidths(new float[]{1.5f, 2.5f, 2.5f, 1.8f, 2.5f, 2.5f});
-        
-        // Cabecera
-        agregarCeldaHeader(table, "DNI");
-        agregarCeldaHeader(table, "Nombres");
-        agregarCeldaHeader(table, "Apellidos");
-        agregarCeldaHeader(table, "Teléfono");
-        agregarCeldaHeader(table, "Email");
-        agregarCeldaHeader(table, "Dirección");
-        
-        // Datos
         for (BeanDueno dueno : lista) {
-            agregarCelda(table, dueno.getDni());
-            agregarCelda(table, dueno.getNombres());
-            agregarCelda(table, dueno.getApellidos());
-            agregarCelda(table, dueno.getTelefono());
-            agregarCelda(table, dueno.getEmail() != null ? dueno.getEmail() : "-");
-            agregarCelda(table, dueno.getDireccion() != null ? dueno.getDireccion() : "-");
+            html.append("<tr>\n");
+            html.append("<td>").append(escapeHtml(dueno.getDni())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(dueno.getNombres())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(dueno.getApellidos())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(dueno.getTelefono())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(dueno.getEmail() != null ? dueno.getEmail() : "-")).append("</td>\n");
+            html.append("<td>").append(escapeHtml(dueno.getDireccion() != null ? dueno.getDireccion() : "-")).append("</td>\n");
+            html.append("</tr>\n");
         }
         
-        document.add(table);
+        html.append("</tbody>\n</table>\n");
+        html.append(crearPieHTML(lista.size()));
+        html.append("</body>\n</html>");
         
-        // Pie de página
-        agregarPiePagina(document, lista.size());
-        
-        document.close();
-        return baos;
+        return html.toString();
     }
     
     /**
-     * Exportar listado de mascotas a PDF
+     * Exportar listado de mascotas a HTML
      */
-    public static ByteArrayOutputStream exportarMascotas(List<BeanMascota> lista) throws Exception {
-        Document document = new Document(PageSize.A4.rotate()); // Horizontal
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        PdfWriter.getInstance(document, baos);
+    public static String exportarMascotas(List<BeanMascota> lista) {
+        StringBuilder html = new StringBuilder();
         
-        document.open();
+        html.append(crearEncabezadoHTML("LISTADO DE MASCOTAS"));
+        html.append("<table>\n");
+        html.append("<thead>\n<tr>\n");
+        html.append("<th>Nombre</th>\n<th>Especie</th>\n<th>Raza</th>\n<th>Edad</th>\n");
+        html.append("<th>Sexo</th>\n<th>Peso (kg)</th>\n<th>Color</th>\n<th>Dueño</th>\n");
+        html.append("</tr>\n</thead>\n<tbody>\n");
         
-        // Encabezado
-        agregarEncabezado(document, "LISTADO DE MASCOTAS");
-        document.add(new Paragraph("\n"));
-        
-        // Tabla
-        PdfPTable table = new PdfPTable(8);
-        table.setWidthPercentage(100);
-        table.setWidths(new float[]{2f, 1.5f, 2f, 1f, 1f, 1.2f, 1.5f, 2.5f});
-        
-        // Cabecera
-        agregarCeldaHeader(table, "Nombre");
-        agregarCeldaHeader(table, "Especie");
-        agregarCeldaHeader(table, "Raza");
-        agregarCeldaHeader(table, "Edad");
-        agregarCeldaHeader(table, "Sexo");
-        agregarCeldaHeader(table, "Peso (kg)");
-        agregarCeldaHeader(table, "Color");
-        agregarCeldaHeader(table, "Dueño");
-        
-        // Datos
         for (BeanMascota mascota : lista) {
-            agregarCelda(table, mascota.getNombre());
-            agregarCelda(table, mascota.getEspecie());
-            agregarCelda(table, mascota.getRaza() != null ? mascota.getRaza() : "-");
-            agregarCelda(table, String.valueOf(mascota.getEdad()));
-            agregarCelda(table, mascota.getSexo() != null ? mascota.getSexo() : "-");
-            agregarCelda(table, String.valueOf(mascota.getPeso()));
-            agregarCelda(table, mascota.getColor() != null ? mascota.getColor() : "-");
-            agregarCelda(table, mascota.getNombreDueno() != null ? mascota.getNombreDueno() : "-");
+            html.append("<tr>\n");
+            html.append("<td>").append(escapeHtml(mascota.getNombre())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(mascota.getEspecie())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(mascota.getRaza() != null ? mascota.getRaza() : "-")).append("</td>\n");
+            html.append("<td>").append(mascota.getEdad()).append("</td>\n");
+            html.append("<td>").append(escapeHtml(mascota.getSexo() != null ? mascota.getSexo() : "-")).append("</td>\n");
+            html.append("<td>").append(mascota.getPeso()).append("</td>\n");
+            html.append("<td>").append(escapeHtml(mascota.getColor() != null ? mascota.getColor() : "-")).append("</td>\n");
+            html.append("<td>").append(escapeHtml(mascota.getNombreDueno() != null ? mascota.getNombreDueno() : "-")).append("</td>\n");
+            html.append("</tr>\n");
         }
         
-        document.add(table);
+        html.append("</tbody>\n</table>\n");
+        html.append(crearPieHTML(lista.size()));
+        html.append("</body>\n</html>");
         
-        // Pie de página
-        agregarPiePagina(document, lista.size());
-        
-        document.close();
-        return baos;
+        return html.toString();
     }
     
     /**
-     * Exportar listado de órdenes a PDF
+     * Exportar listado de órdenes a HTML
      */
-    public static ByteArrayOutputStream exportarOrdenes(List<BeanOrden> lista) throws Exception {
-        Document document = new Document(PageSize.A4.rotate());
-        ByteArrayOutputStream baos = new ByteArrayOutputStream();
-        PdfWriter.getInstance(document, baos);
+    public static String exportarOrdenes(List<BeanOrden> lista) {
+        StringBuilder html = new StringBuilder();
         
-        document.open();
+        html.append(crearEncabezadoHTML("LISTADO DE ÓRDENES VETERINARIAS"));
+        html.append("<table>\n");
+        html.append("<thead>\n<tr>\n");
+        html.append("<th>ID</th>\n<th>Fecha</th>\n<th>Tipo Examen</th>\n<th>Mascota</th>\n");
+        html.append("<th>Prioridad</th>\n<th>Estado</th>\n<th>Veterinario</th>\n");
+        html.append("</tr>\n</thead>\n<tbody>\n");
         
-        // Encabezado
-        agregarEncabezado(document, "LISTADO DE ÓRDENES VETERINARIAS");
-        document.add(new Paragraph("\n"));
-        
-        // Tabla
-        PdfPTable table = new PdfPTable(7);
-        table.setWidthPercentage(100);
-        table.setWidths(new float[]{1f, 1.5f, 2.5f, 1.8f, 1.2f, 1.5f, 2.5f});
-        
-        // Cabecera
-        agregarCeldaHeader(table, "ID");
-        agregarCeldaHeader(table, "Fecha");
-        agregarCeldaHeader(table, "Tipo Examen");
-        agregarCeldaHeader(table, "Mascota");
-        agregarCeldaHeader(table, "Prioridad");
-        agregarCeldaHeader(table, "Estado");
-        agregarCeldaHeader(table, "Veterinario");
-        
-        // Datos
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
         for (BeanOrden orden : lista) {
-            agregarCelda(table, String.valueOf(orden.getIdOrden()));
-            agregarCelda(table, sdf.format(orden.getFechaOrden()));
-            agregarCelda(table, orden.getTipoExamen());
-            agregarCelda(table, orden.getNombreMascota() != null ? orden.getNombreMascota() : "-");
-            agregarCelda(table, orden.getPrioridad());
-            agregarCelda(table, orden.getEstado());
-            agregarCelda(table, orden.getNombreVeterinario() != null ? orden.getNombreVeterinario() : "-");
+            html.append("<tr>\n");
+            html.append("<td>").append(orden.getIdOrden()).append("</td>\n");
+            html.append("<td>").append(dateFormatSimple.format(orden.getFechaOrden())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(orden.getTipoExamen())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(orden.getNombreMascota() != null ? orden.getNombreMascota() : "-")).append("</td>\n");
+            html.append("<td>").append(escapeHtml(orden.getPrioridad())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(orden.getEstado())).append("</td>\n");
+            html.append("<td>").append(escapeHtml(orden.getNombreVeterinario() != null ? orden.getNombreVeterinario() : "-")).append("</td>\n");
+            html.append("</tr>\n");
         }
         
-        document.add(table);
+        html.append("</tbody>\n</table>\n");
+        html.append(crearPieHTML(lista.size()));
+        html.append("</body>\n</html>");
         
-        // Pie de página
-        agregarPiePagina(document, lista.size());
-        
-        document.close();
-        return baos;
+        return html.toString();
     }
     
     /**
-     * Agregar encabezado al documento
+     * Crear encabezado HTML con estilos
      */
-    private static void agregarEncabezado(Document document, String titulo) throws DocumentException {
-        Paragraph header = new Paragraph();
-        header.setAlignment(Element.ALIGN_CENTER);
-        
-        Paragraph empresa = new Paragraph("VETERINARIA PETSALUD", FONT_TITLE);
-        empresa.setAlignment(Element.ALIGN_CENTER);
-        header.add(empresa);
-        
-        Paragraph subtitulo = new Paragraph(titulo, FONT_SUBTITLE);
-        subtitulo.setAlignment(Element.ALIGN_CENTER);
-        header.add(subtitulo);
-        
-        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
-        Paragraph fecha = new Paragraph("Fecha de generación: " + sdf.format(new Date()), FONT_NORMAL);
-        fecha.setAlignment(Element.ALIGN_CENTER);
-        header.add(fecha);
-        
-        document.add(header);
+    private static String crearEncabezadoHTML(String titulo) {
+        StringBuilder html = new StringBuilder();
+        html.append("<!DOCTYPE html>\n<html>\n<head>\n");
+        html.append("<meta charset='UTF-8'>\n");
+        html.append("<title>").append(titulo).append("</title>\n");
+        html.append("<style>\n");
+        html.append("body { font-family: Arial, sans-serif; margin: 20px; }\n");
+        html.append("h1 { color: #0066cc; text-align: center; }\n");
+        html.append("h2 { color: #333; text-align: center; margin-top: 5px; }\n");
+        html.append(".fecha { text-align: center; color: #666; margin-bottom: 20px; }\n");
+        html.append("table { width: 100%; border-collapse: collapse; margin: 20px 0; }\n");
+        html.append("th { background-color: #0066cc; color: white; padding: 10px; text-align: left; }\n");
+        html.append("td { border: 1px solid #ddd; padding: 8px; }\n");
+        html.append("tr:nth-child(even) { background-color: #f2f2f2; }\n");
+        html.append(".footer { text-align: right; margin-top: 20px; font-weight: bold; }\n");
+        html.append(".info { text-align: center; margin-top: 10px; color: #666; }\n");
+        html.append("@media print { body { margin: 10px; } }\n");
+        html.append("</style>\n");
+        html.append("</head>\n<body>\n");
+        html.append("<h1>VETERINARIA PETSALUD</h1>\n");
+        html.append("<h2>").append(titulo).append("</h2>\n");
+        html.append("<p class='fecha'>Fecha de generación: ").append(dateFormat.format(new Date())).append("</p>\n");
+        return html.toString();
     }
     
     /**
-     * Agregar celda de cabecera a la tabla
+     * Crear pie de página HTML
      */
-    private static void agregarCeldaHeader(PdfPTable table, String texto) {
-        PdfPCell cell = new PdfPCell(new Phrase(texto, FONT_HEADER));
-        cell.setBackgroundColor(new BaseColor(0, 102, 204));
-        cell.setHorizontalAlignment(Element.ALIGN_CENTER);
-        cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        cell.setPadding(8);
-        table.addCell(cell);
+    private static String crearPieHTML(int totalRegistros) {
+        StringBuilder html = new StringBuilder();
+        html.append("<p class='footer'>Total de registros: ").append(totalRegistros).append("</p>\n");
+        html.append("<p class='info'>Documento generado por Sistema PetSalud</p>\n");
+        html.append("<script>window.onload = function() { window.print(); }</script>\n");
+        return html.toString();
     }
     
     /**
-     * Agregar celda normal a la tabla
+     * Escapar caracteres HTML
      */
-    private static void agregarCelda(PdfPTable table, String texto) {
-        PdfPCell cell = new PdfPCell(new Phrase(texto != null ? texto : "-", FONT_NORMAL));
-        cell.setHorizontalAlignment(Element.ALIGN_LEFT);
-        cell.setVerticalAlignment(Element.ALIGN_MIDDLE);
-        cell.setPadding(5);
-        table.addCell(cell);
-    }
-    
-    /**
-     * Agregar pie de página
-     */
-    private static void agregarPiePagina(Document document, int totalRegistros) throws DocumentException {
-        document.add(new Paragraph("\n"));
-        Paragraph footer = new Paragraph("Total de registros: " + totalRegistros, FONT_NORMAL);
-        footer.setAlignment(Element.ALIGN_RIGHT);
-        document.add(footer);
-        
-        Paragraph info = new Paragraph("Documento generado por Sistema PetSalud", FONT_NORMAL);
-        info.setAlignment(Element.ALIGN_CENTER);
-        document.add(info);
+    private static String escapeHtml(String str) {
+        if (str == null) return "";
+        return str.replace("&", "&amp;")
+                  .replace("<", "&lt;")
+                  .replace(">", "&gt;")
+                  .replace("\"", "&quot;");
     }
 }

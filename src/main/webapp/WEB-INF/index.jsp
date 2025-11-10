@@ -209,12 +209,12 @@
             </div>
             
             <div class="col-md-3 mb-4">
-                <div class="card feature-card reportes">
+                <div class="card feature-card reportes" onclick="window.location.href='<%=request.getContextPath()%>/reportes'">
                     <div class="card-body">
                         <i class="fas fa-chart-bar feature-icon"></i>
                         <h3>Reportes</h3>
                         <p>Estadísticas y exportaciones</p>
-                        <a href="#" class="btn btn-success mt-3">
+                        <a href="<%=request.getContextPath()%>/reportes" class="btn btn-success mt-3">
                             <i class="fas fa-arrow-right"></i> Acceder
                         </a>
                     </div>

@@ -28,8 +28,8 @@ public class Sql_Mascota {
             
             String sql = "SELECT m.*, CONCAT(d.nombres, ' ', d.apellidos) as nombre_dueno, d.dni as dni_dueno " +
                         "FROM mascotas m " +
-                        "LEFT JOIN duenos d ON m.idDueno = d.id_dueno " +
-                        "ORDER BY m.idMascota DESC";
+                        "LEFT JOIN duenos d ON m.dni_dueno = d.dni " +
+                        "ORDER BY m.id_mascota DESC";
             System.out.println("🔍 SQL: " + sql);
             
             ps = conn.prepareStatement(sql);
@@ -40,7 +40,7 @@ public class Sql_Mascota {
             while (rs.next()) {
                 contador++;
                 BeanMascota mascota = new BeanMascota();
-                mascota.setIdMascota(rs.getInt("idMascota"));
+                mascota.setIdMascota(rs.getInt("id_mascota"));
                 mascota.setNombre(rs.getString("nombre"));
                 mascota.setEspecie(rs.getString("especie"));
                 mascota.setRaza(rs.getString("raza"));
@@ -48,10 +48,8 @@ public class Sql_Mascota {
                 mascota.setSexo(rs.getString("sexo"));
                 mascota.setPeso(rs.getDouble("peso"));
                 mascota.setColor(rs.getString("color"));
-                mascota.setObservaciones(rs.getString("observacion"));
-                mascota.setIdDueno(rs.getInt("idDueno"));
-                mascota.setNombreDueno(rs.getString("nombre_dueno"));
                 mascota.setDniDueno(rs.getString("dni_dueno"));
+                mascota.setNombreDueno(rs.getString("nombre_dueno"));
                 lista.add(mascota);
                 System.out.println("  ✅ Mascota #" + contador + ": " + mascota.getNombre() + " (ID: " + mascota.getIdMascota() + ")");
             }
@@ -80,8 +78,8 @@ public class Sql_Mascota {
             conn = SqlDBConn.getConnection();
             String sql = "SELECT m.*, CONCAT(d.nombres, ' ', d.apellidos) as nombre_dueno, d.dni as dni_dueno " +
                         "FROM mascotas m " +
-                        "INNER JOIN duenos d ON m.idDueno = d.id_dueno " +
-                        "WHERE m.idMascota = ?";
+                        "INNER JOIN duenos d ON m.dni_dueno = d.dni " +
+                        "WHERE m.id_mascota = ?";
             ps = conn.prepareStatement(sql);
             ps.setInt(1, id);
             rs = ps.executeQuery();
@@ -107,21 +105,33 @@ public class Sql_Mascota {
         ResultSet rs = null;
         
         try {
+            System.out.println("⏳ Buscando mascotas por nombre: '" + nombre + "'");
             conn = SqlDBConn.getConnection();
+            System.out.println("✅ Conexión obtenida: " + (conn != null ? "OK" : "NULL"));
+            
             String sql = "SELECT m.*, CONCAT(d.nombres, ' ', d.apellidos) as nombre_dueno, d.dni as dni_dueno " +
                         "FROM mascotas m " +
-                        "INNER JOIN duenos d ON m.idDueno = d.id_dueno " +
+                        "LEFT JOIN duenos d ON m.dni_dueno = d.dni " +
                         "WHERE m.nombre LIKE ? " +
                         "ORDER BY m.nombre";
+            System.out.println("🔍 SQL: " + sql);
+            System.out.println("🔍 Parámetro: %" + nombre + "%");
+            
             ps = conn.prepareStatement(sql);
             ps.setString(1, "%" + nombre + "%");
             rs = ps.executeQuery();
+            System.out.println("✅ Query ejecutado");
             
+            int contador = 0;
             while (rs.next()) {
+                contador++;
                 BeanMascota mascota = mapearMascota(rs);
                 lista.add(mascota);
+                System.out.println("  ✅ Mascota #" + contador + ": " + mascota.getNombre() + " (" + mascota.getEspecie() + ")");
             }
+            System.out.println("✅ Total mascotas encontradas: " + lista.size());
         } catch (Exception e) {
+            System.err.println("❌ Error al buscar mascotas por nombre: " + e.getMessage());
             e.printStackTrace();
         } finally {
             SqlDBConn.closeResources(conn, ps, rs);
@@ -142,7 +152,7 @@ public class Sql_Mascota {
             conn = SqlDBConn.getConnection();
             String sql = "SELECT m.*, CONCAT(d.nombres, ' ', d.apellidos) as nombre_dueno, d.dni as dni_dueno " +
                         "FROM mascotas m " +
-                        "INNER JOIN duenos d ON m.idDueno = d.id_dueno " +
+                        "INNER JOIN duenos d ON m.dni_dueno = d.dni " +
                         "WHERE m.especie = ? " +
                         "ORDER BY m.nombre";
             ps = conn.prepareStatement(sql);
@@ -174,8 +184,8 @@ public class Sql_Mascota {
             conn = SqlDBConn.getConnection();
             String sql = "SELECT m.*, CONCAT(d.nombres, ' ', d.apellidos) as nombre_dueno, d.dni as dni_dueno " +
                         "FROM mascotas m " +
-                        "INNER JOIN duenos d ON m.idDueno = d.id_dueno " +
-                        "WHERE m.idDueno = ? " +
+                        "INNER JOIN duenos d ON m.dni_dueno = d.dni " +
+                        "WHERE d.id_dueno = ? " +
                         "ORDER BY m.nombre";
             ps = conn.prepareStatement(sql);
             ps.setInt(1, idDueno);
@@ -202,8 +212,8 @@ public class Sql_Mascota {
         
         try {
             conn = SqlDBConn.getConnection();
-            String sql = "INSERT INTO mascotas (nombre, especie, raza, edad, sexo, peso, color, observacion, idDueno) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO mascotas (nombre, especie, raza, edad, sexo, peso, color, dni_dueno) " +
+                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
             ps = conn.prepareStatement(sql);
             ps.setString(1, mascota.getNombre());
             ps.setString(2, mascota.getEspecie());
@@ -212,10 +222,9 @@ public class Sql_Mascota {
             ps.setString(5, mascota.getSexo());
             ps.setDouble(6, mascota.getPeso());
             ps.setString(7, mascota.getColor());
-            ps.setString(8, mascota.getObservaciones());
-            ps.setInt(9, mascota.getIdDueno());
+            ps.setString(8, mascota.getDniDueno());
             
-            System.out.println("⏳ Ejecutando INSERT para mascota: " + mascota.getNombre() + " (Dueño ID: " + mascota.getIdDueno() + ")");
+            System.out.println("⏳ Ejecutando INSERT para mascota: " + mascota.getNombre() + " (Dueño ID: " + mascota.getDniDueno() + ")");
             int filas = ps.executeUpdate();
             System.out.println("✅ Filas insertadas: " + filas);
             return filas > 0;
@@ -223,7 +232,7 @@ public class Sql_Mascota {
             System.err.println("❌ Error al insertar mascota en BD:");
             System.err.println("   Nombre: " + mascota.getNombre());
             System.err.println("   Especie: " + mascota.getEspecie());
-            System.err.println("   ID Dueño: " + mascota.getIdDueno());
+            System.err.println("   ID Dueño: " + mascota.getDniDueno());
             System.err.println("   Error: " + e.getMessage());
             e.printStackTrace();
             return false;
@@ -241,8 +250,8 @@ public class Sql_Mascota {
         
         try {
             conn = SqlDBConn.getConnection();
-            String sql = "UPDATE mascotas SET nombre=?, especie=?, raza=?, edad=?, sexo=?, peso=?, color=?, observacion=?, idDueno=? " +
-                        "WHERE idMascota=?";
+            String sql = "UPDATE mascotas SET nombre=?, especie=?, raza=?, edad=?, sexo=?, peso=?, color=?, dni_dueno=? " +
+                        "WHERE id_mascota=?";
             ps = conn.prepareStatement(sql);
             ps.setString(1, mascota.getNombre());
             ps.setString(2, mascota.getEspecie());
@@ -251,9 +260,8 @@ public class Sql_Mascota {
             ps.setString(5, mascota.getSexo());
             ps.setDouble(6, mascota.getPeso());
             ps.setString(7, mascota.getColor());
-            ps.setString(8, mascota.getObservaciones());
-            ps.setInt(9, mascota.getIdDueno());
-            ps.setInt(10, mascota.getIdMascota());
+            ps.setString(8, mascota.getDniDueno());
+            ps.setInt(9, mascota.getIdMascota());
             
             int filas = ps.executeUpdate();
             return filas > 0;
@@ -274,7 +282,7 @@ public class Sql_Mascota {
         
         try {
             conn = SqlDBConn.getConnection();
-            String sql = "DELETE FROM mascotas WHERE idMascota = ?";
+            String sql = "DELETE FROM mascotas WHERE id_mascota = ?";
             ps = conn.prepareStatement(sql);
             ps.setInt(1, id);
             
@@ -293,7 +301,7 @@ public class Sql_Mascota {
      */
     private BeanMascota mapearMascota(ResultSet rs) throws SQLException {
         BeanMascota mascota = new BeanMascota();
-        mascota.setIdMascota(rs.getInt("idMascota"));
+        mascota.setIdMascota(rs.getInt("id_mascota"));
         mascota.setNombre(rs.getString("nombre"));
         mascota.setEspecie(rs.getString("especie"));
         mascota.setRaza(rs.getString("raza"));
@@ -301,10 +309,8 @@ public class Sql_Mascota {
         mascota.setSexo(rs.getString("sexo"));
         mascota.setPeso(rs.getDouble("peso"));
         mascota.setColor(rs.getString("color"));
-        mascota.setObservaciones(rs.getString("observacion"));
-        mascota.setIdDueno(rs.getInt("idDueno"));
-        mascota.setNombreDueno(rs.getString("nombre_dueno"));
         mascota.setDniDueno(rs.getString("dni_dueno"));
+        mascota.setNombreDueno(rs.getString("nombre_dueno"));
         return mascota;
     }
 }

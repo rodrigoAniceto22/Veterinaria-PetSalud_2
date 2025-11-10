@@ -74,10 +74,9 @@
                                 <label for="prioridad" class="required">Prioridad</label>
                                 <select class="form-control" id="prioridad" name="prioridad" required>
                                     <option value="">Seleccione...</option>
-                                    <option value="BAJA">Baja</option>
-                                    <option value="NORMAL" selected>Normal</option>
-                                    <option value="ALTA">Alta</option>
-                                    <option value="URGENTE">Urgente</option>
+                                    <option value="Baja">Baja</option>
+                                    <option value="Media" selected>Media</option>
+                                    <option value="Alta">Alta</option>
                                 </select>
                             </div>
                         </div>
@@ -86,10 +85,10 @@
                             <div class="form-group">
                                 <label for="estado" class="required">Estado</label>
                                 <select class="form-control" id="estado" name="estado" required>
-                                    <option value="PENDIENTE" selected>Pendiente</option>
-                                    <option value="EN_PROCESO">En Proceso</option>
-                                    <option value="COMPLETADA">Completada</option>
-                                    <option value="CANCELADA">Cancelada</option>
+                                    <option value="Pendiente" selected>Pendiente</option>
+                                    <option value="En Proceso">En Proceso</option>
+                                    <option value="Completado">Completado</option>
+                                    <option value="Cancelado">Cancelado</option>
                                 </select>
                             </div>
                         </div>
@@ -126,13 +125,13 @@
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-group">
-                                <label for="idVeterinario" class="required">Veterinario Solicitante</label>
-                                <select class="form-control" id="idVeterinario" name="idVeterinario" required>
-                                    <option value="">Seleccione un veterinario...</option>
-                                    <option value="1">Dr. Juan Pérez - Clínica General</option>
-                                    <option value="2">Dra. María García - Especialista en Felinos</option>
-                                    <option value="3">Dr. Carlos López - Cirugía</option>
-                                </select>
+                                <label for="veterinario" class="required">Veterinario Solicitante</label>
+                                <input type="text" class="form-control" id="veterinario" name="veterinario" 
+                                       placeholder="Ingrese el nombre del veterinario (ej: Dr. Juan Pérez)" 
+                                       required maxlength="100">
+                                <small class="form-text text-muted">
+                                    Ingrese el nombre completo del veterinario que solicita el examen.
+                                </small>
                             </div>
                         </div>
                     </div>

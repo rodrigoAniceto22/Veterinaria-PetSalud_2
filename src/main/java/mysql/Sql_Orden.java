@@ -22,22 +22,31 @@ public class Sql_Orden {
         ResultSet rs = null;
         
         try {
+            System.out.println("⏳ Iniciando listarTodas() de órdenes...");
             conn = SqlDBConn.getConnection();
+            System.out.println("✅ Conexión obtenida: " + (conn != null ? "OK" : "NULL"));
+            
             String sql = "SELECT o.*, " +
-                        "m.nombre as nombre_mascota, m.especie as especie_mascota, " +
-                        "CONCAT(v.nombres, ' ', v.apellidos) as nombre_veterinario, v.especialidad as especialidad_veterinario " +
-                        "FROM ordenes_veterinarias o " +
+                        "m.nombre as nombre_mascota, m.especie as especie_mascota " +
+                        "FROM ordenes o " +
                         "INNER JOIN mascotas m ON o.id_mascota = m.id_mascota " +
-                        "INNER JOIN veterinarios v ON o.id_veterinario = v.id_veterinario " +
                         "ORDER BY o.fecha_orden DESC";
+            System.out.println("🔍 SQL: " + sql);
+            
             ps = conn.prepareStatement(sql);
             rs = ps.executeQuery();
+            System.out.println("✅ Query ejecutado");
             
+            int contador = 0;
             while (rs.next()) {
+                contador++;
                 BeanOrden orden = mapearOrden(rs);
                 lista.add(orden);
+                System.out.println("  ✅ Orden #" + contador + ": " + orden.getTipoExamen() + " (ID: " + orden.getIdOrden() + ", Estado: " + orden.getEstado() + ")");
             }
+            System.out.println("✅ Total órdenes encontradas: " + lista.size());
         } catch (Exception e) {
+            System.err.println("❌ Error al listar órdenes: " + e.getMessage());
             e.printStackTrace();
         } finally {
             SqlDBConn.closeResources(conn, ps, rs);
@@ -57,11 +66,9 @@ public class Sql_Orden {
         try {
             conn = SqlDBConn.getConnection();
             String sql = "SELECT o.*, " +
-                        "m.nombre as nombre_mascota, m.especie as especie_mascota, " +
-                        "CONCAT(v.nombres, ' ', v.apellidos) as nombre_veterinario, v.especialidad as especialidad_veterinario " +
-                        "FROM ordenes_veterinarias o " +
+                        "m.nombre as nombre_mascota, m.especie as especie_mascota " +
+                        "FROM ordenes o " +
                         "INNER JOIN mascotas m ON o.id_mascota = m.id_mascota " +
-                        "INNER JOIN veterinarios v ON o.id_veterinario = v.id_veterinario " +
                         "WHERE o.id_orden = ?";
             ps = conn.prepareStatement(sql);
             ps.setInt(1, id);
@@ -90,11 +97,9 @@ public class Sql_Orden {
         try {
             conn = SqlDBConn.getConnection();
             String sql = "SELECT o.*, " +
-                        "m.nombre as nombre_mascota, m.especie as especie_mascota, " +
-                        "CONCAT(v.nombres, ' ', v.apellidos) as nombre_veterinario, v.especialidad as especialidad_veterinario " +
-                        "FROM ordenes_veterinarias o " +
+                        "m.nombre as nombre_mascota, m.especie as especie_mascota " +
+                        "FROM ordenes o " +
                         "INNER JOIN mascotas m ON o.id_mascota = m.id_mascota " +
-                        "INNER JOIN veterinarios v ON o.id_veterinario = v.id_veterinario " +
                         "WHERE o.estado = ? " +
                         "ORDER BY o.fecha_orden DESC";
             ps = conn.prepareStatement(sql);
@@ -125,11 +130,9 @@ public class Sql_Orden {
         try {
             conn = SqlDBConn.getConnection();
             String sql = "SELECT o.*, " +
-                        "m.nombre as nombre_mascota, m.especie as especie_mascota, " +
-                        "CONCAT(v.nombres, ' ', v.apellidos) as nombre_veterinario, v.especialidad as especialidad_veterinario " +
-                        "FROM ordenes_veterinarias o " +
+                        "m.nombre as nombre_mascota, m.especie as especie_mascota " +
+                        "FROM ordenes o " +
                         "INNER JOIN mascotas m ON o.id_mascota = m.id_mascota " +
-                        "INNER JOIN veterinarios v ON o.id_veterinario = v.id_veterinario " +
                         "WHERE o.id_mascota = ? " +
                         "ORDER BY o.fecha_orden DESC";
             ps = conn.prepareStatement(sql);
@@ -151,7 +154,7 @@ public class Sql_Orden {
     /**
      * Buscar órdenes por veterinario
      */
-    public List<BeanOrden> buscarPorVeterinario(int idVeterinario) {
+    public List<BeanOrden> buscarPorVeterinario(String veterinario) {
         List<BeanOrden> lista = new ArrayList<>();
         Connection conn = null;
         PreparedStatement ps = null;
@@ -160,15 +163,13 @@ public class Sql_Orden {
         try {
             conn = SqlDBConn.getConnection();
             String sql = "SELECT o.*, " +
-                        "m.nombre as nombre_mascota, m.especie as especie_mascota, " +
-                        "CONCAT(v.nombres, ' ', v.apellidos) as nombre_veterinario, v.especialidad as especialidad_veterinario " +
-                        "FROM ordenes_veterinarias o " +
+                        "m.nombre as nombre_mascota, m.especie as especie_mascota " +
+                        "FROM ordenes o " +
                         "INNER JOIN mascotas m ON o.id_mascota = m.id_mascota " +
-                        "INNER JOIN veterinarios v ON o.id_veterinario = v.id_veterinario " +
-                        "WHERE o.id_veterinario = ? " +
+                        "WHERE o.veterinario = ? " +
                         "ORDER BY o.fecha_orden DESC";
             ps = conn.prepareStatement(sql);
-            ps.setInt(1, idVeterinario);
+            ps.setString(1, veterinario);
             rs = ps.executeQuery();
             
             while (rs.next()) {
@@ -192,18 +193,15 @@ public class Sql_Orden {
         
         try {
             conn = SqlDBConn.getConnection();
-            String sql = "INSERT INTO ordenes_veterinarias (fecha_orden, tipo_examen, prioridad, estado, observaciones, diagnostico_presuntivo, sintomas, id_mascota, id_veterinario) " +
-                        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO ordenes (fecha_orden, tipo_examen, id_mascota, prioridad, estado, veterinario) " +
+                        "VALUES (?, ?, ?, ?, ?, ?)";
             ps = conn.prepareStatement(sql);
             ps.setDate(1, new java.sql.Date(orden.getFechaOrden().getTime()));
             ps.setString(2, orden.getTipoExamen());
-            ps.setString(3, orden.getPrioridad());
-            ps.setString(4, orden.getEstado());
-            ps.setString(5, orden.getObservaciones());
-            ps.setString(6, orden.getDiagnosticoPresuntivo());
-            ps.setString(7, orden.getSintomas());
-            ps.setInt(8, orden.getIdMascota());
-            ps.setInt(9, orden.getIdVeterinario());
+            ps.setInt(3, orden.getIdMascota());
+            ps.setString(4, orden.getPrioridad());
+            ps.setString(5, orden.getEstado());
+            ps.setString(6, orden.getVeterinario());
             
             int filas = ps.executeUpdate();
             return filas > 0;
@@ -224,19 +222,16 @@ public class Sql_Orden {
         
         try {
             conn = SqlDBConn.getConnection();
-            String sql = "UPDATE ordenes_veterinarias SET fecha_orden=?, tipo_examen=?, prioridad=?, estado=?, observaciones=?, diagnostico_presuntivo=?, sintomas=?, id_mascota=?, id_veterinario=? " +
+            String sql = "UPDATE ordenes SET fecha_orden=?, tipo_examen=?, id_mascota=?, prioridad=?, estado=?, veterinario=? " +
                         "WHERE id_orden=?";
             ps = conn.prepareStatement(sql);
             ps.setDate(1, new java.sql.Date(orden.getFechaOrden().getTime()));
             ps.setString(2, orden.getTipoExamen());
-            ps.setString(3, orden.getPrioridad());
-            ps.setString(4, orden.getEstado());
-            ps.setString(5, orden.getObservaciones());
-            ps.setString(6, orden.getDiagnosticoPresuntivo());
-            ps.setString(7, orden.getSintomas());
-            ps.setInt(8, orden.getIdMascota());
-            ps.setInt(9, orden.getIdVeterinario());
-            ps.setInt(10, orden.getIdOrden());
+            ps.setInt(3, orden.getIdMascota());
+            ps.setString(4, orden.getPrioridad());
+            ps.setString(5, orden.getEstado());
+            ps.setString(6, orden.getVeterinario());
+            ps.setInt(7, orden.getIdOrden());
             
             int filas = ps.executeUpdate();
             return filas > 0;
@@ -257,7 +252,7 @@ public class Sql_Orden {
         
         try {
             conn = SqlDBConn.getConnection();
-            String sql = "DELETE FROM ordenes_veterinarias WHERE id_orden = ?";
+            String sql = "DELETE FROM ordenes WHERE id_orden = ?";
             ps = conn.prepareStatement(sql);
             ps.setInt(1, id);
             
@@ -280,7 +275,7 @@ public class Sql_Orden {
         
         try {
             conn = SqlDBConn.getConnection();
-            String sql = "UPDATE ordenes_veterinarias SET estado = ? WHERE id_orden = ?";
+            String sql = "UPDATE ordenes SET estado = ? WHERE id_orden = ?";
             ps = conn.prepareStatement(sql);
             ps.setString(1, estado);
             ps.setInt(2, id);
@@ -305,15 +300,10 @@ public class Sql_Orden {
         orden.setTipoExamen(rs.getString("tipo_examen"));
         orden.setPrioridad(rs.getString("prioridad"));
         orden.setEstado(rs.getString("estado"));
-        orden.setObservaciones(rs.getString("observaciones"));
-        orden.setDiagnosticoPresuntivo(rs.getString("diagnostico_presuntivo"));
-        orden.setSintomas(rs.getString("sintomas"));
         orden.setIdMascota(rs.getInt("id_mascota"));
-        orden.setIdVeterinario(rs.getInt("id_veterinario"));
+        orden.setVeterinario(rs.getString("veterinario"));
         orden.setNombreMascota(rs.getString("nombre_mascota"));
         orden.setEspecieMascota(rs.getString("especie_mascota"));
-        orden.setNombreVeterinario(rs.getString("nombre_veterinario"));
-        orden.setEspecialidadVeterinario(rs.getString("especialidad_veterinario"));
         return orden;
     }
 }

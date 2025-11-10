@@ -22,6 +22,7 @@ public class BeanOrden implements Serializable {
     private String sintomas;
     private int idMascota;
     private int idVeterinario;
+    private String veterinario; // Nombre del veterinario
     
     // Atributos adicionales (para mostrar información relacionada)
     private String nombreMascota;
@@ -33,8 +34,8 @@ public class BeanOrden implements Serializable {
     public BeanOrden() {
         super();
         this.fechaOrden = new Date();
-        this.estado = "PENDIENTE";
-        this.prioridad = "NORMAL";
+        this.estado = "Pendiente";
+        this.prioridad = "Media";
     }
     
     public BeanOrden(int idOrden, Date fechaOrden, String tipoExamen, 
@@ -147,6 +148,14 @@ public class BeanOrden implements Serializable {
     
     public void setIdVeterinario(int idVeterinario) {
         this.idVeterinario = idVeterinario;
+    }
+    
+    public String getVeterinario() {
+        return veterinario;
+    }
+    
+    public void setVeterinario(String veterinario) {
+        this.veterinario = veterinario;
     }
     
     public String getNombreMascota() {

@@ -52,22 +52,22 @@ public class ServletExportarPDF extends HttpServlet {
         }
         
         try {
-            ByteArrayOutputStream baos = null;
+            String htmlContent = null;
             String nombreArchivo = null;
             
             switch (tipo.toLowerCase()) {
                 case "duenos":
                     List<BeanDueno> listaDuenos = sqlDueno.listarTodos();
-                    baos = ExportPDF.exportarDuenos(listaDuenos);
-                    nombreArchivo = "Duenos_" + System.currentTimeMillis() + ".pdf";
-                    System.out.println("✅ Exportando " + listaDuenos.size() + " dueños a PDF");
+                    htmlContent = ExportPDF.exportarDuenos(listaDuenos);
+                    nombreArchivo = "Duenos_" + System.currentTimeMillis() + ".html";
+                    System.out.println("✅ Exportando " + listaDuenos.size() + " dueños a HTML/PDF");
                     break;
                     
                 case "mascotas":
                     List<BeanMascota> listaMascotas = sqlMascota.listarTodas();
-                    baos = ExportPDF.exportarMascotas(listaMascotas);
-                    nombreArchivo = "Mascotas_" + System.currentTimeMillis() + ".pdf";
-                    System.out.println("✅ Exportando " + listaMascotas.size() + " mascotas a PDF");
+                    htmlContent = ExportPDF.exportarMascotas(listaMascotas);
+                    nombreArchivo = "Mascotas_" + System.currentTimeMillis() + ".html";
+                    System.out.println("✅ Exportando " + listaMascotas.size() + " mascotas a HTML/PDF");
                     break;
                     
                 case "ordenes":
@@ -76,14 +76,14 @@ public class ServletExportarPDF extends HttpServlet {
                     
                     if (estadoFiltro != null && !estadoFiltro.isEmpty() && !estadoFiltro.equals("TODOS")) {
                         listaOrdenes = sqlOrden.buscarPorEstado(estadoFiltro);
-                        nombreArchivo = "Ordenes_" + estadoFiltro + "_" + System.currentTimeMillis() + ".pdf";
+                        nombreArchivo = "Ordenes_" + estadoFiltro + "_" + System.currentTimeMillis() + ".html";
                     } else {
                         listaOrdenes = sqlOrden.listarTodas();
-                        nombreArchivo = "Ordenes_" + System.currentTimeMillis() + ".pdf";
+                        nombreArchivo = "Ordenes_" + System.currentTimeMillis() + ".html";
                     }
                     
-                    baos = ExportPDF.exportarOrdenes(listaOrdenes);
-                    System.out.println("✅ Exportando " + listaOrdenes.size() + " órdenes a PDF");
+                    htmlContent = ExportPDF.exportarOrdenes(listaOrdenes);
+                    System.out.println("✅ Exportando " + listaOrdenes.size() + " órdenes a HTML/PDF");
                     break;
                     
                 default:
@@ -91,18 +91,16 @@ public class ServletExportarPDF extends HttpServlet {
                     return;
             }
             
-            // Configurar respuesta para descarga del PDF
-            response.setContentType("application/pdf");
-            response.setHeader("Content-Disposition", "attachment; filename=\"" + nombreArchivo + "\"");
-            response.setContentLength(baos.size());
+            // Configurar respuesta para HTML (se puede imprimir como PDF desde el navegador)
+            response.setContentType("text/html;charset=UTF-8");
+            response.setCharacterEncoding("UTF-8");
+            response.setHeader("Content-Disposition", "inline; filename=\"" + nombreArchivo + "\"");
             
-            // Escribir el PDF en la respuesta
-            OutputStream out = response.getOutputStream();
-            baos.writeTo(out);
-            out.flush();
-            out.close();
+            // Escribir el HTML en la respuesta
+            response.getWriter().write(htmlContent);
+            response.getWriter().flush();
             
-            System.out.println("✅ PDF generado exitosamente: " + nombreArchivo);
+            System.out.println("✅ HTML generado exitosamente: " + nombreArchivo);
             
         } catch (Exception e) {
             System.err.println("❌ Error al exportar PDF");

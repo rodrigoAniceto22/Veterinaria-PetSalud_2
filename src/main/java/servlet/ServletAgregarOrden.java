@@ -69,7 +69,7 @@ public class ServletAgregarOrden extends HttpServlet {
             String diagnosticoPresuntivo = request.getParameter("diagnosticoPresuntivo");
             String sintomas = request.getParameter("sintomas");
             String idMascotaParam = request.getParameter("idMascota");
-            String idVeterinarioParam = request.getParameter("idVeterinario");
+            String veterinario = request.getParameter("veterinario");
             
             // Validaciones básicas
             if (tipoExamen == null || tipoExamen.trim().isEmpty()) {
@@ -78,8 +78,8 @@ public class ServletAgregarOrden extends HttpServlet {
             if (idMascotaParam == null || idMascotaParam.trim().isEmpty()) {
                 throw new Exception("Debe seleccionar una mascota");
             }
-            if (idVeterinarioParam == null || idVeterinarioParam.trim().isEmpty()) {
-                throw new Exception("Debe seleccionar un veterinario");
+            if (veterinario == null || veterinario.trim().isEmpty()) {
+                throw new Exception("Debe ingresar el nombre del veterinario");
             }
             
             // Conversión de fecha
@@ -93,35 +93,30 @@ public class ServletAgregarOrden extends HttpServlet {
             
             // Conversiones
             int idMascota = Integer.parseInt(idMascotaParam);
-            int idVeterinario = Integer.parseInt(idVeterinarioParam);
             
             // Valores por defecto
             if (prioridad == null || prioridad.trim().isEmpty()) {
-                prioridad = "NORMAL";
+                prioridad = "Media";
             }
             if (estado == null || estado.trim().isEmpty()) {
-                estado = "PENDIENTE";
+                estado = "Pendiente";
             }
             
             // Crear bean
-            BeanOrden orden = new BeanOrden(
-                fechaOrden,
-                tipoExamen.trim(),
-                prioridad.trim(),
-                estado.trim(),
-                observaciones != null ? observaciones.trim() : null,
-                diagnosticoPresuntivo != null ? diagnosticoPresuntivo.trim() : null,
-                sintomas != null ? sintomas.trim() : null,
-                idMascota,
-                idVeterinario
-            );
+            BeanOrden orden = new BeanOrden();
+            orden.setFechaOrden(fechaOrden);
+            orden.setTipoExamen(tipoExamen.trim());
+            orden.setPrioridad(prioridad.trim());
+            orden.setEstado(estado.trim());
+            orden.setVeterinario(veterinario.trim());
+            orden.setIdMascota(idMascota);
             
             // Insertar en la base de datos
             boolean resultado = sqlOrden.agregar(orden);
             
             if (resultado) {
                 System.out.println("✅ Orden agregada: " + orden.getTipoExamen());
-                response.sendRedirect("listarOrdenes?success=Orden registrada exitosamente");
+                response.sendRedirect(request.getContextPath() + "/listarOrdenes?success=Orden registrada exitosamente");
             } else {
                 throw new Exception("No se pudo registrar la orden");
             }

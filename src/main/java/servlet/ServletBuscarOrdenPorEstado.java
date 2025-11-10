@@ -30,10 +30,10 @@ public class ServletBuscarOrdenPorEstado extends HttpServlet {
     
     // Estados válidos
     private static final String[] ESTADOS_VALIDOS = {
-        "PENDIENTE", 
-        "EN_PROCESO", 
-        "COMPLETADA", 
-        "CANCELADA"
+        "Pendiente", 
+        "En Proceso", 
+        "Completado", 
+        "Cancelado"
     };
     
     @Override
@@ -72,8 +72,8 @@ public class ServletBuscarOrdenPorEstado extends HttpServlet {
                 return;
             }
             
-            // Limpiar y convertir a mayúsculas
-            estado = estado.trim().toUpperCase();
+            // Limpiar estado (sin convertir a mayúsculas)
+            estado = estado.trim();
             
             // Validar que el estado sea válido
             if (!esEstadoValido(estado)) {

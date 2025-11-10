@@ -86,18 +86,23 @@ public class ServletAgregarMascota extends HttpServlet {
             
             int idDueno = Integer.parseInt(idDuenoParam);
             
-            // Crear bean
-            BeanMascota mascota = new BeanMascota(
-                nombre.trim(),
-                especie.trim(),
-                raza != null ? raza.trim() : null,
-                edad,
-                sexo,
-                peso,
-                color != null ? color.trim() : null,
-                observaciones != null ? observaciones.trim() : null,
-                idDueno
-            );
+            // Buscar el dueño para obtener su DNI
+            BeanDueno dueno = sqlDueno.buscarPorId(idDueno);
+            if (dueno == null) {
+                throw new Exception("Dueño no encontrado con ID: " + idDueno);
+            }
+            
+            // Crear bean con DNI del dueño
+            BeanMascota mascota = new BeanMascota();
+            mascota.setNombre(nombre.trim());
+            mascota.setEspecie(especie.trim());
+            mascota.setRaza(raza != null ? raza.trim() : null);
+            mascota.setEdad(edad);
+            mascota.setSexo(sexo);
+            mascota.setPeso(peso);
+            mascota.setColor(color != null ? color.trim() : null);
+            mascota.setObservaciones(observaciones != null ? observaciones.trim() : null);
+            mascota.setDniDueno(dueno.getDni());
             
             // Insertar en la base de datos
             boolean resultado = sqlMascota.agregar(mascota);

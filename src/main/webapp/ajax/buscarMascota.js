@@ -5,45 +5,59 @@
 
 // Función para buscar mascota por nombre
 function buscarMascotaPorNombre(nombre) {
+    console.log(' Iniciando búsqueda de mascotas por nombre:', nombre);
+    
     // Validar nombre
     if (!nombre || nombre.trim() === '') {
+        console.warn(' Nombre vacío');
         mostrarMensaje('Por favor ingrese un nombre', 'warning');
         return;
     }
     
     // Limpiar nombre
     nombre = nombre.trim();
+    console.log(' Nombre válido, mostrando loading...');
     
     // Mostrar loading
     mostrarLoading('resultadoBusquedaMascota');
     
+    const url = 'buscarMascotaPorNombre?nombre=' + encodeURIComponent(nombre);
+    console.log(' URL de petición:', url);
+    
     // Realizar petición AJAX
-    fetch('buscarMascotaPorNombre?nombre=' + encodeURIComponent(nombre), {
+    fetch(url, {
         method: 'GET',
         headers: {
             'Content-Type': 'application/json'
         }
     })
     .then(response => {
+        console.log(' Respuesta recibida, status:', response.status);
         if (!response.ok) {
-            throw new Error('Error en la búsqueda');
+            throw new Error('Error en la búsqueda - Status: ' + response.status);
         }
         return response.json();
     })
     .then(data => {
+        console.log(' Datos JSON recibidos:', data);
         ocultarLoading('resultadoBusquedaMascota');
         
-        if (data.success && data.mascotas && data.mascotas.length > 0) {
-            mostrarResultadosMascotas(data.mascotas);
+        // Intentar con data.datos primero, luego data.mascotas
+        const mascotas = data.datos || data.mascotas || [];
+        
+        if (data.success && mascotas.length > 0) {
+            console.log(' Mascotas encontradas:', mascotas.length);
+            mostrarResultadosMascotas(mascotas);
         } else {
+            console.warn(' No se encontraron mascotas o error:', data.message);
             mostrarMensaje(data.message || 'No se encontraron mascotas', 'info');
             limpiarResultadoMascota();
         }
     })
     .catch(error => {
+        console.error(' Error en la petición:', error);
         ocultarLoading('resultadoBusquedaMascota');
         mostrarMensaje('Error al buscar mascota: ' + error.message, 'danger');
-        console.error('Error:', error);
     });
 }
 
@@ -131,19 +145,28 @@ function seleccionarMascota(idMascota, nombre, especie) {
         inputNombre.value = nombre + ' (' + especie + ')';
     }
     
+    console.log('Mascota seleccionada correctamente');
     mostrarMensaje('Mascota seleccionada correctamente', 'success');
 }
 
 // Event listener para búsqueda
 function configurarBusquedaMascota() {
+    console.log(' Configurando búsqueda de mascotas...');
     const inputNombre = document.getElementById('nombreBuscar');
     const btnBuscar = document.getElementById('btnBuscarMascota');
+    
+    console.log('Input encontrado:', inputNombre ? 'SÍ' : 'NO');
+    console.log('Botón encontrado:', btnBuscar ? 'SÍ' : 'NO');
     
     if (btnBuscar) {
         btnBuscar.addEventListener('click', function() {
             const nombre = inputNombre ? inputNombre.value : '';
+            console.log(' Click en buscar, nombre:', nombre);
             buscarMascotaPorNombre(nombre);
         });
+        console.log(' Event listener agregado al botón');
+    } else {
+        console.error(' Botón btnBuscarMascota no encontrado');
     }
     
     // Buscar con Enter
